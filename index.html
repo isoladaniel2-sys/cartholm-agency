@@ -9,320 +9,485 @@
 <title>Cartholm Agency — Cinematic Book Trailers</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Archivo:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --black:#070605; --coal:#0e0c09; --panel:#14110c; --panel2:#1a1610;
-    --gold:#c9a45c; --gold-bright:#e8c87e; --gold-dim:#8a7142;
-    --cream:#f3ead8; --muted:#b8ab90; --faint:#7d7260;
-    --line:rgba(201,164,92,.22); --line-soft:rgba(243,234,216,.09);
-    --serif:"Cormorant Garamond",Georgia,serif;
-    --display:"Marcellus",Georgia,serif;
-    --sans:"Jost",system-ui,-apple-system,sans-serif;
+    --ink:#0b0a08;
+    --ink-2:#100e0b;
+    --bone:#ece4d1;
+    --bone-dim:#c9bfa8;
+    --muted:#9a8f78;
+    --faint:#655d4c;
+    --gold:#c6a15b;
+    --line:rgba(236,228,209,.16);
+    --line-soft:rgba(236,228,209,.09);
+    --serif:"Bodoni Moda",Didot,"Playfair Display",Georgia,serif;
+    --sans:"Archivo",system-ui,-apple-system,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;
+    --pad:clamp(20px,4.5vw,64px);
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0;background:var(--black);color:var(--cream);font-family:var(--sans);
-    font-weight:300;line-height:1.65;-webkit-font-smoothing:antialiased;
+    margin:0;background:var(--ink);color:var(--bone);
+    font-family:var(--sans);font-weight:400;line-height:1.6;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    overflow-x:hidden;
+  }
+  /* film grain — print texture over everything, kills the flat digital look */
+  body::after{
+    content:"";position:fixed;inset:-50%;z-index:200;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity:.045;
   }
   img{max-width:100%;display:block}
   a{color:inherit}
   ::selection{background:var(--gold);color:#141005}
-  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
-  button,[role="button"],select,summary,input,textarea{min-height:2.75rem;font-family:inherit}
+  :focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+  .wrap{max-width:1440px;margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+  button,select,summary,input,textarea{min-height:2.75rem;font-family:inherit}
 
-  /* ---------- nav ---------- */
+  .mono{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase}
+
+  /* ---------- custom cursor (fine pointers only, added by JS) ---------- */
+  .cursor-dot,.cursor-ring{position:fixed;top:0;left:0;z-index:300;pointer-events:none;border-radius:50%;display:none}
+  html.has-cursor .cursor-dot{display:block}
+  html.has-cursor,html.has-cursor a,html.has-cursor button,html.has-cursor select,
+  html.has-cursor input,html.has-cursor textarea,html.has-cursor label{cursor:none}
+  .cursor-dot{width:6px;height:6px;background:var(--gold);transform:translate(-50%,-50%)}
+  .cursor-ring{
+    width:36px;height:36px;border:1px solid rgba(236,228,209,.55);
+    transform:translate(-50%,-50%);
+    transition:width .3s cubic-bezier(.2,.7,.2,1),height .3s cubic-bezier(.2,.7,.2,1),
+               background-color .3s,border-color .3s;
+    place-items:center;
+  }
+  html.has-cursor .cursor-ring{display:grid}
+  .cursor-ring span{
+    font-family:var(--mono);font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;
+    color:#141005;opacity:0;transition:opacity .2s;padding-left:.22em;
+  }
+  .cursor-ring.is-link{width:56px;height:56px;border-color:var(--gold)}
+  .cursor-ring.is-watch{width:84px;height:84px;background:var(--gold);border-color:var(--gold)}
+  .cursor-ring.is-watch span{opacity:1}
+  .cursor-ring.is-down{width:26px;height:26px}
+
+  /* ---------- header ---------- */
   header{
-    position:sticky;top:0;z-index:50;
-    background:rgba(7,6,5,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    position:sticky;top:0;z-index:100;
+    background:rgba(11,10,8,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
     border-bottom:1px solid var(--line-soft);
   }
-  .nav{display:flex;align-items:center;gap:28px;min-height:64px}
-  .wordmark{text-decoration:none;display:flex;align-items:baseline;gap:10px;white-space:nowrap;padding:10px 0}
-  .wordmark .name{font-family:var(--display);font-size:1.28rem;letter-spacing:.22em;color:var(--cream)}
-  .wordmark .name em{font-style:normal;color:var(--gold)}
-  .wordmark .sub{font-size:.62rem;letter-spacing:.34em;text-transform:uppercase;color:var(--faint)}
-  .nav-links{margin-left:auto;display:flex;align-items:center;gap:4px}
+  .nav{display:flex;align-items:center;gap:32px;min-height:62px}
+  .wordmark{text-decoration:none;display:flex;align-items:baseline;gap:12px;white-space:nowrap;padding:10px 0}
+  .wordmark .name{font-family:var(--serif);font-size:1.22rem;font-weight:600;letter-spacing:.04em}
+  .wordmark .name em{font-style:italic;font-weight:500;color:var(--gold)}
+  .wordmark .reg{font-family:var(--mono);font-size:.6rem;color:var(--faint);letter-spacing:.14em}
+  .nav-links{margin-left:auto;display:flex;align-items:center;gap:2px}
   .nav-links a{
-    text-decoration:none;font-size:.86rem;letter-spacing:.14em;text-transform:uppercase;
-    color:var(--muted);padding:12px 11px;transition:color .2s;white-space:nowrap;
+    text-decoration:none;font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted);padding:12px 13px;transition:color .2s;white-space:nowrap;
   }
-  .nav-links a:hover{color:var(--gold-bright)}
+  .nav-links a sup{color:var(--faint);font-size:.58rem;margin-right:5px}
+  .nav-links a:hover{color:var(--bone)}
+  .nav-links a:hover sup{color:var(--gold)}
   .nav-cta{
-    margin-left:10px;text-decoration:none;font-size:.84rem;letter-spacing:.14em;text-transform:uppercase;
-    color:#171106;background:linear-gradient(135deg,var(--gold-bright),var(--gold));
-    padding:12px 20px;border-radius:2px;font-weight:600;white-space:nowrap;
-    transition:filter .2s,transform .2s;
+    margin-left:14px;text-decoration:none;white-space:nowrap;
+    font-size:.78rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    padding:12px 2px;position:relative;
   }
-  .nav-cta:hover{filter:brightness(1.1)}
-  @media(max-width:860px){
-    .nav{flex-wrap:wrap;gap:0 8px;padding-top:6px;padding-bottom:10px}
-    .nav-links{order:3;width:100%;margin-left:0;overflow:visible;flex-wrap:wrap}
-    .nav-links a{padding:10px 10px 6px 0;font-size:.78rem}
-    .nav-cta{margin-left:auto;padding:10px 16px}
-    .wordmark .sub{display:none}
+  .nav-cta::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:1px;background:var(--gold);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+  .nav-cta:hover::after{transform:scaleX(.35)}
+  .nav-cta .arr{color:var(--gold)}
+  @media(max-width:920px){
+    .nav{flex-wrap:wrap;gap:0 10px;padding-top:4px;padding-bottom:8px}
+    .nav-links{order:3;width:100%;margin-left:0;flex-wrap:wrap}
+    .nav-links a{padding:9px 14px 5px 0}
+    .nav-cta{margin-left:auto}
+    .wordmark .reg{display:none}
   }
 
   /* ---------- hero ---------- */
-  .hero{position:relative;overflow:hidden}
-  .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%}
-  .hero-shade{
-    position:absolute;inset:0;
-    background:
-      linear-gradient(90deg,rgba(7,6,5,.93) 0%,rgba(7,6,5,.78) 42%,rgba(7,6,5,.18) 78%,rgba(7,6,5,.35) 100%),
-      linear-gradient(0deg,var(--black) 0%,rgba(7,6,5,0) 34%),
-      linear-gradient(180deg,rgba(7,6,5,.55) 0%,rgba(7,6,5,0) 26%);
+  .hero{padding-top:clamp(40px,6vw,84px)}
+  .hero-meta{
+    display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
+    padding-bottom:22px;border-bottom:1px solid var(--line);
+    color:var(--muted);
   }
-  .hero-inner{position:relative;padding-top:clamp(72px,11vw,140px);padding-bottom:clamp(64px,9vw,110px)}
-  .hero-copy{max-width:640px}
-  .kicker{
-    display:flex;align-items:center;gap:14px;font-size:.74rem;letter-spacing:.36em;
-    text-transform:uppercase;color:var(--gold-bright);margin:0 0 26px;font-weight:500;
-  }
-  .kicker::before{content:"";width:44px;height:1px;background:var(--gold)}
+  .hero-meta b{color:var(--bone);font-weight:500}
+  .hero-meta .gold{color:var(--gold)}
   h1{
-    font-family:var(--display);font-weight:400;margin:0;
-    font-size:clamp(2.7rem,7.2vw,5.1rem);line-height:1.06;letter-spacing:.01em;
+    font-family:var(--serif);font-weight:500;margin:clamp(28px,4.5vw,56px) 0 0;
+    font-size:clamp(3.1rem,10.6vw,10.2rem);line-height:.99;letter-spacing:-.018em;
   }
-  h1 .seen{font-family:var(--serif);font-style:italic;font-weight:600;color:var(--gold-bright);letter-spacing:0}
-  .hero-lede{font-size:clamp(1.05rem,2vw,1.22rem);color:#ddd0b4;max-width:540px;margin:28px 0 0}
-  .hero-lede strong{font-weight:500;color:var(--cream)}
-  .hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+  h1 .line{display:block;overflow:hidden;padding-bottom:.17em;margin-bottom:-.17em}
+  h1 .line-inner{display:block;will-change:transform}
+  h1 .l2{margin-left:11%}
+  h1 .l3{margin-left:3%}
+  h1 .seen{font-style:italic;font-weight:600;color:var(--gold)}
+  h1 .stop{color:var(--gold)}
+  html.js h1 .line-inner{transform:translateY(112%);animation:lineUp 1.15s cubic-bezier(.19,.7,.22,1) forwards}
+  html.js h1 .l2 .line-inner{animation-delay:.13s}
+  html.js h1 .l3 .line-inner{animation-delay:.26s}
+  @keyframes lineUp{to{transform:translateY(0)}}
+  @media(max-width:640px){
+    h1{font-size:14.2vw}
+    h1 .l2{margin-left:7%}
+    h1 .l3{margin-left:0}
+  }
+
+  .hero-under{
+    display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:28px clamp(16px,2.5vw,32px);
+    margin-top:clamp(36px,5vw,64px);align-items:start;
+  }
+  .hero-lede{grid-column:1/6;font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--bone-dim);margin:0;max-width:46ch}
+  .hero-lede strong{color:var(--bone);font-weight:600}
+  .hero-side{grid-column:8/13;justify-self:end;width:100%;max-width:420px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:14px}
   .btn{
     display:inline-flex;align-items:center;gap:10px;text-decoration:none;cursor:pointer;
-    font-size:.88rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;
-    padding:16px 28px;border-radius:2px;border:1px solid transparent;transition:all .2s;min-height:52px;
+    font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;
+    padding:17px 28px;border:1px solid var(--bone);min-height:54px;
+    transition:background-color .25s,color .25s,border-color .25s;
   }
-  .btn-gold{background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#171106}
-  .btn-gold:hover{filter:brightness(1.12);transform:translateY(-1px)}
-  .btn-ghost{border-color:rgba(201,164,92,.55);color:var(--cream);background:rgba(7,6,5,.35)}
-  .btn-ghost:hover{border-color:var(--gold-bright);color:var(--gold-bright)}
-  .hero-note{margin-top:26px;font-size:.95rem;color:var(--muted)}
-  .hero-note b{color:var(--gold-bright);font-weight:600;letter-spacing:.06em}
-  .hero-note a{color:var(--cream);text-decoration-color:var(--gold-dim);text-underline-offset:4px;padding:6px 0}
+  .btn-solid{background:var(--bone);color:#141005}
+  .btn-solid:hover{background:var(--gold);border-color:var(--gold)}
+  .btn-line{background:transparent;color:var(--bone);border-color:rgba(236,228,209,.4)}
+  .btn-line:hover{border-color:var(--gold);color:var(--gold)}
+  .hero-note{margin:22px 0 0;font-size:.95rem;color:var(--muted)}
+  .hero-note b{color:var(--bone);font-weight:600;letter-spacing:.08em}
+  .hero-note a{color:var(--bone);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px;padding:6px 0}
+  .hero-note a:hover{color:var(--gold)}
+  @media(max-width:860px){
+    .hero-under{grid-template-columns:1fr;gap:30px}
+    .hero-lede,.hero-side{grid-column:1/-1;justify-self:start}
+  }
 
-  /* ---------- language strip ---------- */
-  .strip{border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);background:var(--coal)}
-  .strip-inner{
-    display:flex;flex-wrap:wrap;gap:10px 34px;justify-content:center;align-items:center;
-    padding:18px 24px;font-family:var(--serif);font-style:italic;font-size:1.12rem;color:var(--muted);text-align:center;
+  /* the still — image treated like a film frame, not a hero backdrop */
+  .still{margin:clamp(44px,6vw,76px) 0 0}
+  .still-frame{overflow:hidden;position:relative}
+  .still-frame img{
+    width:100%;aspect-ratio:21/9;object-fit:cover;object-position:center 46%;
+    filter:grayscale(38%) sepia(22%) contrast(1.06) brightness(.82);
+    transform:scale(1.02);
   }
-  .strip-inner .dot{color:var(--gold);font-style:normal;font-size:.7rem}
-  .strip-inner .lead{font-family:var(--sans);font-style:normal;font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--faint)}
+  html.js .still-frame img{transition:transform 2.4s cubic-bezier(.19,.7,.22,1)}
+  html.js .still.in .still-frame img{transform:scale(1)}
+  .still figcaption{
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:14px 0 0;color:var(--faint);
+  }
+  .still figcaption .langs{color:var(--muted)}
+  .still figcaption .langs i{font-family:var(--serif);font-style:italic;text-transform:none;letter-spacing:.02em;font-size:.86rem}
+  @media(max-width:640px){.still-frame img{aspect-ratio:4/3}}
+
+  /* ---------- marquee ---------- */
+  .marquee{
+    margin-top:clamp(48px,7vw,88px);
+    border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    overflow:hidden;padding:18px 0;
+  }
+  .marquee-track{display:flex;width:max-content;animation:scroll 36s linear infinite}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  .marquee-set{display:flex;align-items:baseline;gap:44px;padding-right:44px;white-space:nowrap}
+  .marquee-set .caps{font-size:.82rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase}
+  .marquee-set .it{font-family:var(--serif);font-style:italic;font-size:1.35rem;color:var(--gold)}
+  .marquee-set .sep{color:var(--faint);font-size:.7rem}
+  @keyframes scroll{to{transform:translateX(-50%)}}
 
   /* ---------- sections ---------- */
-  section{padding:clamp(68px,9vw,112px) 0}
-  .sec-head{max-width:680px;margin-bottom:52px}
-  .sec-head .kicker{margin-bottom:18px}
-  h2{font-family:var(--display);font-weight:400;font-size:clamp(2rem,4.6vw,3.1rem);line-height:1.14;margin:0}
-  h2 .it{font-family:var(--serif);font-style:italic;font-weight:600;color:var(--gold-bright)}
-  .sec-head p{color:var(--muted);font-size:1.06rem;margin:18px 0 0}
+  section{padding:clamp(76px,10vw,140px) 0 0}
+  .sec-head{
+    display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px clamp(16px,2.5vw,32px);align-items:end;
+    margin-bottom:clamp(44px,6vw,72px);
+  }
+  .sec-index{grid-column:1/3;color:var(--muted);padding-bottom:14px}
+  .sec-index .no{color:var(--gold)}
+  .sec-title{grid-column:3/10}
+  h2{
+    font-family:var(--serif);font-weight:500;margin:0;
+    font-size:clamp(2.5rem,5.6vw,4.9rem);line-height:1.04;letter-spacing:-.015em;
+  }
+  h2 .it{font-style:italic;font-weight:600;color:var(--gold)}
+  .sec-intro{grid-column:10/13;color:var(--muted);font-size:1rem;margin:0;padding-bottom:8px}
+  @media(max-width:900px){
+    .sec-head{grid-template-columns:1fr;gap:14px}
+    .sec-index,.sec-title,.sec-intro{grid-column:1/-1}
+    .sec-index{padding-bottom:0}
+    .sec-intro{max-width:52ch}
+  }
 
-  /* services */
-  .services{border-top:1px solid var(--line-soft)}
+  /* reveals — restrained, once */
+  html.js .rv{opacity:0;transform:translateY(16px);transition:opacity .9s ease,transform .9s cubic-bezier(.19,.7,.22,1)}
+  html.js .rv.in{opacity:1;transform:none}
+
+  /* ---------- services: an index, not cards ---------- */
   .service{
-    display:grid;grid-template-columns:84px 1fr 1.15fr;gap:28px;align-items:baseline;
-    padding:40px 0;border-bottom:1px solid var(--line-soft);
+    display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px clamp(16px,2.5vw,32px);align-items:baseline;
+    padding:clamp(30px,4vw,48px) 0;border-top:1px solid var(--line);
+    position:relative;
   }
-  .service .num{font-family:var(--serif);font-style:italic;font-size:1.5rem;color:var(--gold-dim)}
-  .service h3{font-family:var(--display);font-weight:400;font-size:clamp(1.45rem,2.6vw,1.9rem);margin:0;line-height:1.25}
-  .service h3 span{display:block;font-family:var(--sans);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-top:10px;font-weight:500}
-  .service p{margin:0;color:var(--muted);font-size:1.04rem;max-width:520px}
-  .service p strong{color:var(--cream);font-weight:500}
-  @media(max-width:760px){
-    .service{grid-template-columns:1fr;gap:12px;padding:34px 0}
-    .service .num{font-size:1.2rem}
+  .service:last-child{border-bottom:1px solid var(--line)}
+  .service .num{grid-column:1/3;color:var(--faint)}
+  .service .num b{color:var(--gold);font-weight:500}
+  .service h3{
+    grid-column:3/8;margin:0;font-family:var(--serif);font-weight:500;
+    font-size:clamp(1.9rem,3.6vw,3.1rem);line-height:1.08;letter-spacing:-.01em;
+    transition:transform .45s cubic-bezier(.19,.7,.22,1);
+  }
+  .service h3 .for{
+    display:block;font-family:var(--mono);font-size:.66rem;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--muted);margin-top:14px;
+  }
+  .service p{grid-column:9/13;margin:0;color:var(--muted);font-size:1.02rem;max-width:44ch}
+  .service p strong{color:var(--bone);font-weight:600}
+  .service:hover h3{transform:translateX(10px)}
+  @media(max-width:900px){
+    .service{grid-template-columns:1fr;gap:12px}
+    .service .num,.service h3,.service p{grid-column:1/-1}
+    .service:hover h3{transform:none}
   }
 
-  /* samples */
-  .samples{background:linear-gradient(180deg,var(--black),var(--coal) 18%,var(--coal) 82%,var(--black))}
-  .poster-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-  @media(max-width:900px){.poster-grid{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:560px){.poster-grid{grid-template-columns:1fr 1fr;gap:14px}}
+  /* ---------- samples: staggered film posters ---------- */
+  .poster-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(18px,3vw,40px);align-items:start}
   .poster{
-    position:relative;display:flex;flex-direction:column;justify-content:flex-end;
-    aspect-ratio:3/4.1;text-decoration:none;overflow:hidden;border-radius:3px;
-    border:1px solid var(--line-soft);padding:22px;isolation:isolate;
-    transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .35s;
+    position:relative;display:flex;flex-direction:column;text-decoration:none;overflow:hidden;
+    padding:clamp(22px,3vw,36px);isolation:isolate;min-height:340px;
+    transition:filter .4s ease;
   }
-  .poster::before{content:"";position:absolute;inset:0;z-index:-2;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
-  .poster::after{
-    content:"";position:absolute;inset:0;z-index:-1;
-    background:linear-gradient(0deg,rgba(4,3,2,.92) 0%,rgba(4,3,2,.25) 55%,rgba(4,3,2,.05) 100%);
+  .poster:hover{filter:brightness(1.14)}
+  .poster .ghost{
+    position:absolute;top:-.18em;right:.02em;z-index:-1;
+    font-family:var(--serif);font-style:italic;font-weight:600;
+    font-size:clamp(7rem,14vw,13rem);line-height:1;color:transparent;
+    -webkit-text-stroke:1px rgba(236,228,209,.16);
+    transition:-webkit-text-stroke-color .4s ease;
   }
-  .poster:hover{transform:translateY(-5px);border-color:rgba(201,164,92,.55)}
-  .poster:hover::before{transform:scale(1.06)}
-  .p-love::before{background:radial-gradient(120% 90% at 50% 0%,#5a1622 0%,#2a0a12 55%,#12050a 100%)}
-  .p-signe::before{background:radial-gradient(120% 90% at 50% 0%,#173a4d 0%,#0c2231 55%,#050e16 100%)}
-  .p-gatos::before{background:radial-gradient(120% 90% at 50% 0%,#6b4a14 0%,#3d2a0c 55%,#191003 100%)}
-  .p-sangre::before{background:radial-gradient(120% 90% at 50% 0%,#4d2a17 0%,#2c170c 55%,#130a05 100%)}
-  .p-manoir::before{background:radial-gradient(120% 90% at 50% 0%,#2c2a4d 0%,#171631 55%,#0a0918 100%)}
-  .p-teak::before{background:radial-gradient(120% 90% at 50% 0%,#14503e 0%,#0b2f25 55%,#04150f 100%)}
-  .poster .frame{position:absolute;inset:12px;border:1px solid rgba(232,200,126,.28);pointer-events:none}
-  .poster .play{
-    position:absolute;top:50%;left:50%;transform:translate(-50%,-72%);
-    width:58px;height:58px;border-radius:50%;border:1px solid rgba(232,200,126,.75);
-    display:grid;place-items:center;background:rgba(7,6,5,.45);backdrop-filter:blur(3px);
-    transition:background .25s,transform .25s;
+  .poster:hover .ghost{-webkit-text-stroke-color:rgba(198,161,91,.45)}
+  .poster .frame{position:absolute;inset:14px;border:1px solid rgba(236,228,209,.18);pointer-events:none}
+  .poster .top{display:flex;justify-content:space-between;gap:14px;color:rgba(236,228,209,.72)}
+  .poster .top .lang{color:var(--gold)}
+  .poster .mid{margin-top:auto;padding-top:64px}
+  .poster h3{
+    font-family:var(--serif);font-weight:500;margin:0;
+    font-size:clamp(2rem,3.8vw,3.4rem);line-height:1.04;letter-spacing:-.012em;
+    transition:transform .45s cubic-bezier(.19,.7,.22,1);
   }
-  .poster:hover .play{background:rgba(201,164,92,.9);transform:translate(-50%,-72%) scale(1.07)}
-  .poster .play svg{width:18px;height:18px;fill:var(--gold-bright);margin-left:3px;transition:fill .25s}
-  .poster:hover .play svg{fill:#171106}
-  .poster .lang{font-size:.66rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-bright);font-weight:500;margin-bottom:8px}
-  .poster h3{font-family:var(--display);font-weight:400;font-size:clamp(1.15rem,2.2vw,1.5rem);line-height:1.28;margin:0}
-  .poster .by{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:1.02rem;margin-top:6px}
-  .poster .watch{margin-top:14px;font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--cream);display:flex;align-items:center;gap:8px}
-  .poster .watch::after{content:"→";color:var(--gold);letter-spacing:0}
-  @media(max-width:560px){
-    .poster{padding:16px}
-    .poster .play{width:46px;height:46px}
-    .poster .by{font-size:.92rem}
+  .poster:hover h3{transform:translateX(8px)}
+  .poster .by{font-family:var(--serif);font-style:italic;font-size:1.12rem;color:rgba(236,228,209,.78);margin-top:12px}
+  .poster .foot{
+    display:flex;justify-content:space-between;align-items:center;gap:14px;
+    margin-top:26px;padding-top:18px;border-top:1px solid rgba(236,228,209,.22);
+    color:rgba(236,228,209,.85);
   }
-  .samples-note{margin-top:34px;color:var(--muted);font-size:1rem;text-align:center}
-  .samples-note a{color:var(--gold-bright);text-underline-offset:4px;padding:8px 2px;display:inline-block}
+  .poster .foot .watch{display:inline-flex;align-items:center;gap:10px}
+  .poster .foot .watch .arr{color:var(--gold);transition:transform .35s cubic-bezier(.19,.7,.22,1)}
+  .poster:hover .foot .watch .arr{transform:translate(3px,-3px)}
+  .poster .play{width:11px;height:11px;fill:var(--gold);flex:none}
+  /* flat printed-poster fields, deep and desaturated */
+  .p-teak{background:#0d2921}.p-love{background:#2c0e16}.p-manoir{background:#17182c}
+  .p-signe{background:#0c2233}.p-gatos{background:#2e2009}.p-sangre{background:#28160c}
+  /* asymmetric placement */
+  .poster:nth-child(1){grid-column:1/8;aspect-ratio:16/10.5}
+  .poster:nth-child(2){grid-column:8/13;aspect-ratio:3/3.9;margin-top:clamp(40px,7vw,110px)}
+  .poster:nth-child(3){grid-column:1/6;aspect-ratio:3/3.9;margin-top:clamp(-30px,-2vw,-10px)}
+  .poster:nth-child(4){grid-column:6/13;aspect-ratio:16/10.5;margin-top:clamp(30px,5vw,80px)}
+  .poster:nth-child(5){grid-column:1/8;aspect-ratio:16/10.5}
+  .poster:nth-child(6){grid-column:8/13;aspect-ratio:3/3.9;margin-top:clamp(40px,7vw,110px)}
+  @media(max-width:820px){
+    .poster-grid{grid-template-columns:1fr;gap:18px}
+    .poster:nth-child(n){grid-column:1/-1;margin-top:0;aspect-ratio:auto;min-height:300px}
+    .poster:nth-child(even){width:88%;justify-self:end}
+    .poster .mid{padding-top:52px}
+  }
+  .samples-note{
+    margin:clamp(40px,5vw,64px) 0 0;padding-top:22px;border-top:1px solid var(--line-soft);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.98rem;
+  }
+  .samples-note a{color:var(--bone);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px;padding:6px 0}
+  .samples-note a:hover{color:var(--gold)}
 
-  /* proof */
-  .proof{text-align:center;position:relative}
-  .proof .rule{width:64px;height:1px;background:var(--gold);margin:0 auto 40px;position:relative}
-  .proof .rule::after{content:"◆";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--gold);font-size:.55rem;background:var(--black);padding:0 10px}
-  blockquote{margin:0 auto;max-width:820px}
-  blockquote p{
-    font-family:var(--serif);font-style:italic;font-weight:500;
-    font-size:clamp(1.9rem,4.8vw,3.2rem);line-height:1.28;margin:0;color:var(--cream);
+  /* ---------- proof: oversized pull-quote, off-centre ---------- */
+  .proof{padding-top:clamp(90px,12vw,170px)}
+  .proof-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px clamp(16px,2.5vw,32px)}
+  .proof-mark{
+    grid-column:1/3;font-family:var(--serif);font-style:italic;
+    font-size:clamp(5rem,9vw,8.5rem);line-height:.6;color:var(--gold);
+    padding-top:.32em;
   }
-  blockquote p .q{color:var(--gold)}
-  blockquote footer{margin-top:32px}
-  blockquote .who{font-family:var(--display);letter-spacing:.18em;text-transform:uppercase;font-size:1rem;color:var(--gold-bright)}
-  blockquote .what{color:var(--muted);margin-top:8px;font-size:1rem}
-  blockquote .what em{font-family:var(--serif);font-size:1.1rem}
+  .proof blockquote{grid-column:3/12;margin:0}
+  .proof blockquote p{
+    font-family:var(--serif);font-style:italic;font-weight:500;margin:0;
+    font-size:clamp(2.6rem,6.4vw,5.6rem);line-height:1.08;letter-spacing:-.015em;
+  }
+  .proof blockquote footer{
+    margin-top:clamp(30px,4vw,48px);padding-top:22px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:baseline;
+  }
+  .proof .who{font-family:var(--serif);font-size:1.35rem;font-weight:600}
+  .proof .what{color:var(--muted);font-size:.98rem}
+  .proof .what em{font-family:var(--serif);font-size:1.08rem;color:var(--bone-dim)}
   .proof-link{
-    display:inline-flex;align-items:center;gap:10px;margin-top:30px;text-decoration:none;
-    border:1px solid rgba(201,164,92,.5);padding:14px 24px;border-radius:2px;min-height:50px;
-    font-size:.82rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:var(--cream);
-    transition:all .2s;
+    display:inline-flex;align-items:center;gap:12px;margin-top:34px;text-decoration:none;
+    font-size:.8rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+    padding:14px 2px;position:relative;
   }
-  .proof-link:hover{border-color:var(--gold-bright);color:var(--gold-bright)}
-  .proof-link svg{width:13px;height:13px;fill:var(--gold)}
+  .proof-link svg{width:11px;height:11px;fill:var(--gold)}
+  .proof-link::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:1px;background:var(--gold);transform-origin:left;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+  .proof-link:hover::after{transform:scaleX(.35)}
+  @media(max-width:820px){
+    .proof-grid{grid-template-columns:1fr;gap:6px}
+    .proof-mark,.proof blockquote{grid-column:1/-1}
+    .proof-mark{font-size:4.4rem;padding-top:.3em}
+  }
 
-  /* pricing */
-  .pricing{background:linear-gradient(180deg,var(--black),var(--coal) 20%,var(--coal) 80%,var(--black))}
-  .price-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:stretch}
-  @media(max-width:820px){.price-grid{grid-template-columns:1fr}}
-  .price-card{
-    border:1px solid var(--line-soft);border-radius:4px;padding:clamp(30px,4vw,46px);
-    background:var(--panel);display:flex;flex-direction:column;position:relative;
+  /* ---------- pricing: editorial columns, no cards ---------- */
+  .price-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:48px clamp(20px,4vw,56px)}
+  .price-col{grid-column:span 6;display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:30px}
+  .price-col.featured{border-top:2px solid var(--gold)}
+  .price-col .tier-row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;color:var(--muted)}
+  .price-col .rec{color:var(--gold)}
+  .price{
+    font-family:var(--serif);font-weight:500;letter-spacing:-.02em;
+    font-size:clamp(4.2rem,8vw,7.2rem);line-height:1;margin:26px 0 0;
   }
-  .price-card.featured{
-    border-color:rgba(201,164,92,.65);
-    background:linear-gradient(165deg,#211a0f 0%,var(--panel2) 55%,var(--panel) 100%);
-    box-shadow:0 30px 70px -30px rgba(201,164,92,.35);
+  .price small{font-family:var(--mono);font-size:.72rem;letter-spacing:.2em;color:var(--muted);vertical-align:super;margin-left:10px}
+  .price-col.quoted .price{font-style:italic;font-size:clamp(3rem,5.6vw,5rem);padding-top:.28em}
+  .price-col .for{color:var(--muted);margin:18px 0 0;font-size:1.02rem;max-width:42ch}
+  .includes{list-style:none;margin:34px 0 40px;padding:0}
+  .includes li{
+    display:flex;gap:16px;align-items:baseline;color:var(--bone-dim);font-size:1.01rem;
+    padding:15px 0;border-top:1px solid var(--line-soft);
   }
-  .badge{
-    position:absolute;top:-14px;left:32px;background:linear-gradient(135deg,var(--gold-bright),var(--gold));
-    color:#171106;font-size:.68rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;
-    padding:7px 14px;border-radius:2px;
+  .includes li:last-child{border-bottom:1px solid var(--line-soft)}
+  .includes li .n{font-family:var(--mono);font-size:.64rem;letter-spacing:.14em;color:var(--faint);flex:none}
+  .price-col .btn{margin-top:auto;justify-content:center;width:100%}
+  .pricing-note{
+    margin:clamp(36px,5vw,56px) 0 0;color:var(--faint);font-size:.98rem;
+    display:flex;gap:18px;align-items:baseline;
   }
-  .price-card .tier{font-size:.74rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);font-weight:500;margin:0}
-  .price{font-family:var(--display);font-size:clamp(3rem,6vw,4.2rem);line-height:1;margin:20px 0 4px}
-  .price small{font-size:1.1rem;color:var(--muted);letter-spacing:.04em}
-  .price-card .for{color:var(--muted);margin:10px 0 0;font-size:1.02rem}
-  .includes{list-style:none;margin:28px 0 34px;padding:26px 0 0;border-top:1px solid var(--line-soft);display:grid;gap:14px}
-  .includes li{display:flex;gap:13px;color:#ddd0b4;font-size:1.01rem;align-items:flex-start}
-  .includes li::before{content:"◆";color:var(--gold);font-size:.55rem;margin-top:9px;flex:none}
-  .price-card .btn{margin-top:auto;justify-content:center;width:100%}
-  .price-custom .price{font-size:clamp(2.1rem,4vw,2.9rem);padding-top:12px}
-  .pricing-note{text-align:center;color:var(--faint);margin-top:30px;font-size:.96rem}
+  .pricing-note::before{content:"";width:44px;height:1px;background:var(--gold);flex:none;transform:translateY(-4px)}
+  @media(max-width:820px){.price-col{grid-column:1/-1}}
 
-  /* how it works */
-  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--line-soft)}
+  /* ---------- process ---------- */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(22px,3vw,44px)}
+  .step{border-top:1px solid var(--line);padding-top:26px}
+  .step .n{
+    font-family:var(--serif);font-style:italic;font-weight:500;
+    font-size:clamp(3rem,4.6vw,4.4rem);line-height:1;color:transparent;
+    -webkit-text-stroke:1px var(--gold);
+  }
+  .step h3{font-family:var(--serif);font-weight:600;font-size:1.45rem;margin:22px 0 10px;letter-spacing:.005em}
+  .step p{color:var(--muted);margin:0;font-size:.99rem;max-width:30ch}
+  .step p b{color:var(--bone);font-weight:600;letter-spacing:.06em}
+  .step p a{color:var(--bone);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:4px;padding:4px 0}
   @media(max-width:900px){.steps{grid-template-columns:1fr 1fr}}
-  @media(max-width:520px){.steps{grid-template-columns:1fr}}
-  .step{padding:38px 28px 8px 0;border-right:1px solid var(--line-soft)}
-  .step:last-child{border-right:none}
-  @media(max-width:900px){.step{border-right:none;padding-right:18px}}
-  .step .n{font-family:var(--serif);font-style:italic;font-size:2.6rem;color:transparent;-webkit-text-stroke:1px var(--gold-dim);line-height:1}
-  .step h3{font-family:var(--display);font-weight:400;font-size:1.28rem;margin:20px 0 10px}
-  .step p{color:var(--muted);margin:0;font-size:.99rem;max-width:260px}
-  .step p b{color:var(--gold-bright);font-weight:600;letter-spacing:.05em}
-  .step p a{color:var(--cream);text-underline-offset:4px;padding:4px 0}
+  @media(max-width:520px){.steps{grid-template-columns:1fr}.step p{max-width:44ch}}
 
-  /* contact */
-  .contact{background:linear-gradient(180deg,var(--black),#100d08)}
-  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
-  @media(max-width:880px){.contact-grid{grid-template-columns:1fr;gap:44px}}
-  .channels{display:grid}
+  /* ---------- contact ---------- */
+  .contact{padding-bottom:clamp(80px,10vw,130px)}
+  .contact-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(36px,5vw,72px) clamp(16px,3vw,40px);align-items:start}
+  .channels{grid-column:1/7;min-width:0}
   .channel{
-    display:flex;align-items:center;gap:20px;text-decoration:none;padding:24px 4px;
-    border-bottom:1px solid var(--line-soft);transition:padding-left .25s;min-height:76px;
+    display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:baseline;
+    text-decoration:none;padding:clamp(22px,3vw,32px) 0;border-top:1px solid var(--line);
+    transition:padding-left .4s cubic-bezier(.19,.7,.22,1);
   }
-  .channel:first-child{border-top:1px solid var(--line-soft)}
-  .channel:hover{padding-left:12px}
-  .channel .ic{
-    flex:none;width:48px;height:48px;border:1px solid rgba(201,164,92,.45);border-radius:50%;
-    display:grid;place-items:center;
+  .channel:last-child{border-bottom:1px solid var(--line)}
+  .channel:hover{padding-left:14px}
+  .channel .t{font-family:var(--serif);font-weight:500;font-size:clamp(1.9rem,3.4vw,2.9rem);line-height:1.05;letter-spacing:-.01em}
+  .channel .t em{font-style:italic;color:var(--gold)}
+  .channel .arr{font-size:1.4rem;color:var(--gold);transition:transform .35s cubic-bezier(.19,.7,.22,1)}
+  .channel:hover .arr{transform:translate(4px,-4px)}
+  .channel .d{grid-column:1/-1;color:var(--muted);font-size:.98rem;overflow-wrap:anywhere}
+  .channel .d b{color:var(--bone);font-weight:600;letter-spacing:.06em}
+  .enquiry{grid-column:8/13}
+  .enquiry h3{font-family:var(--serif);font-weight:600;font-size:1.6rem;margin:0 0 10px}
+  .enquiry>p{color:var(--muted);margin:0 0 34px;font-size:.99rem;max-width:44ch}
+  .field{margin-bottom:26px}
+  .field label{
+    display:block;font-family:var(--mono);font-size:.64rem;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:4px;
   }
-  .channel .ic svg{width:20px;height:20px;fill:none;stroke:var(--gold-bright);stroke-width:1.6}
-  .channel .t{font-family:var(--display);font-size:1.22rem;letter-spacing:.03em}
-  .channel .d{color:var(--muted);font-size:.95rem;margin-top:2px}
-  .channel .d b{color:var(--gold-bright);font-weight:600}
-  .channel .arr{margin-left:auto;color:var(--gold);font-size:1.25rem;flex:none}
-  .enquiry{
-    border:1px solid var(--line);border-radius:4px;padding:clamp(26px,3.5vw,40px);
-    background:rgba(20,17,12,.72);
-  }
-  .enquiry h3{font-family:var(--display);font-weight:400;font-size:1.5rem;margin:0 0 8px}
-  .enquiry>p{color:var(--muted);margin:0 0 26px;font-size:.99rem}
-  .field{margin-bottom:18px}
-  .field label{display:block;font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:9px}
   .field input,.field select,.field textarea{
-    width:100%;background:#0b0906;border:1px solid var(--line-soft);border-radius:2px;
-    color:var(--cream);padding:13px 15px;font-size:1rem;font-weight:300;outline:none;transition:border-color .2s;
+    width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);
+    border-radius:0;color:var(--bone);padding:12px 2px;font-size:1.05rem;font-weight:400;
+    outline:none;transition:border-color .25s;appearance:none;-webkit-appearance:none;
   }
-  .field textarea{min-height:92px;resize:vertical;line-height:1.55}
-  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold)}
+  .field select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23c6a15b' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 4px center;padding-right:26px;
+  }
+  .field select option{background:var(--ink-2);color:var(--bone)}
+  .field textarea{min-height:84px;resize:vertical;line-height:1.55}
+  .field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:var(--gold)}
   .field input::placeholder,.field textarea::placeholder{color:var(--faint)}
-  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field-row{display:grid;grid-template-columns:1fr 1fr;gap:26px}
   @media(max-width:520px){.field-row{grid-template-columns:1fr}}
-  .enquiry-actions{display:grid;gap:12px;margin-top:26px}
+  .enquiry-actions{display:grid;gap:12px;margin-top:34px}
   .enquiry-actions .btn{justify-content:center;width:100%}
-  .copy-status{min-height:24px;text-align:center;color:var(--gold-bright);font-size:.94rem;margin:12px 0 0}
+  .copy-status{min-height:24px;color:var(--gold);font-size:.94rem;margin:14px 0 0}
+  @media(max-width:900px){
+    .channels,.enquiry{grid-column:1/-1}
+  }
 
-  footer.site{border-top:1px solid var(--line-soft);padding:44px 0 52px;background:var(--black)}
-  .foot{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:baseline;justify-content:space-between}
-  .foot .brand{font-family:var(--display);letter-spacing:.22em;font-size:1.05rem}
-  .foot .brand em{font-style:normal;color:var(--gold)}
-  .foot .tag{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:1.08rem}
-  .foot nav{display:flex;flex-wrap:wrap;gap:6px 22px}
-  .foot nav a{color:var(--muted);text-decoration:none;font-size:.86rem;letter-spacing:.12em;text-transform:uppercase;padding:10px 0}
-  .foot nav a:hover{color:var(--gold-bright)}
-  .foot .fine{width:100%;color:var(--faint);font-size:.88rem;margin-top:8px}
+  /* ---------- footer ---------- */
+  footer.site{border-top:1px solid var(--line);padding-top:clamp(44px,6vw,72px);overflow:hidden}
+  .foot-top{
+    display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:baseline;
+    padding-bottom:clamp(36px,5vw,60px);
+  }
+  .foot-top .tag{font-family:var(--serif);font-style:italic;font-size:1.3rem;color:var(--bone-dim)}
+  .foot-top nav{display:flex;flex-wrap:wrap;gap:4px 26px}
+  .foot-top nav a{
+    color:var(--muted);text-decoration:none;font-family:var(--mono);
+    font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;padding:10px 0;
+  }
+  .foot-top nav a:hover{color:var(--gold)}
+  .foot-giant{
+    font-family:var(--serif);font-weight:600;white-space:nowrap;text-align:center;
+    font-size:14.4vw;line-height:.78;letter-spacing:-.01em;
+    color:transparent;-webkit-text-stroke:1px rgba(236,228,209,.28);
+    transform:translateY(.12em);user-select:none;
+  }
+  .foot-fine{
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    border-top:1px solid var(--line-soft);padding:20px 0 26px;
+    color:var(--faint);font-size:.86rem;position:relative;background:var(--ink);
+  }
+  .foot-fine a{color:var(--muted);text-decoration:none;padding:6px 0}
+  .foot-fine a:hover{color:var(--gold)}
 
-  .reveal{opacity:1}
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .reveal{opacity:1;transform:none;transition:none}
-    .poster,.poster::before,.btn,.channel{transition:none}
+    html.js h1 .line-inner{transform:none;animation:none}
+    html.js .rv{opacity:1;transform:none;transition:none}
+    .marquee-track{animation:none}
+    .still-frame img{transform:none;transition:none}
+    .service h3,.poster h3,.channel,.poster,.poster .ghost{transition:none}
   }
 </style>
 </head>
 <body>
 
+<div class="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" aria-hidden="true"><span>Watch</span></div>
+
 <header>
   <div class="wrap nav">
     <a class="wordmark" href="#top" aria-label="Cartholm Agency — home">
-      <span class="name">CARTHOLM <em>AGENCY</em></span>
-      <span class="sub">Book Trailers</span>
+      <span class="name">Cartholm <em>Agency</em></span>
+      <span class="reg">BOOK TRAILERS</span>
     </a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#trailers">Trailers</a>
-      <a href="#samples">Samples</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#how">How it works</a>
-      <a href="#contact">Contact</a>
+      <a href="#trailers"><sup>01</sup>Trailers</a>
+      <a href="#samples"><sup>02</sup>Samples</a>
+      <a href="#pricing"><sup>03</sup>Pricing</a>
+      <a href="#how"><sup>04</sup>Process</a>
+      <a href="#contact"><sup>05</sup>Contact</a>
     </nav>
-    <a class="nav-cta" href="#contact">Book your trailer</a>
+    <a class="nav-cta" href="#contact">Book your trailer <span class="arr">↗</span></a>
   </div>
 </header>
 
@@ -330,54 +495,82 @@
 
   <!-- HERO -->
   <div class="hero">
-    <img class="hero-img" src="hero.webp" alt="Painting of an open book whose glowing pages rise into a golden cinematic landscape with a manor and silhouetted characters" />
-    <div class="hero-shade" aria-hidden="true"></div>
-    <div class="wrap hero-inner">
-      <div class="hero-copy">
-        <p class="kicker">Cartholm Agency · by Isola Daniel</p>
-        <h1>Your story deserves to be <span class="seen">seen.</span></h1>
-        <p class="hero-lede"><strong>Cinematic book trailers for authors</strong> — plus book promotion, marketing, and promo videos for businesses. Your book's atmosphere, characters, and emotional arc, brought to the screen in sixty seconds.</p>
-        <div class="hero-actions">
-          <a class="btn btn-gold" href="#samples">Watch the trailers</a>
-          <a class="btn btn-ghost" href="#pricing">Standard trailer — $100</a>
-        </div>
-        <p class="hero-note">Ready to start? DM <b>“TRAILER”</b> on Instagram <a href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener">@isoladaniel2</a></p>
+    <div class="wrap">
+      <div class="hero-meta mono">
+        <span><b>Cartholm Agency</b> — by Isola Daniel</span>
+        <span>Book trailers <span class="gold">/</span> Promotion <span class="gold">/</span> Promo films</span>
       </div>
-    </div>
-  </div>
 
-  <div class="strip" aria-label="Languages">
-    <div class="strip-inner">
-      <span class="lead">Recent trailers include books in</span>
-      <span>English</span><span class="dot">◆</span>
-      <span>Español</span><span class="dot">◆</span>
-      <span>Français</span><span class="dot">◆</span>
-      <span>Deutsch</span>
+      <h1>
+        <span class="line l1"><span class="line-inner">Your story</span></span>
+        <span class="line l2"><span class="line-inner">deserves to be</span></span>
+        <span class="line l3"><span class="line-inner"><span class="seen">seen</span><span class="stop">.</span></span></span>
+      </h1>
+
+      <div class="hero-under">
+        <p class="hero-lede"><strong>Cinematic book trailers for authors</strong> — plus book promotion, marketing, and promo videos for businesses. Your book's atmosphere, characters, and emotional arc, brought to the screen in sixty seconds.</p>
+        <div class="hero-side">
+          <div class="hero-actions">
+            <a class="btn btn-solid" href="#samples">Watch the trailers</a>
+            <a class="btn btn-line" href="#pricing">Standard — $100</a>
+          </div>
+          <p class="hero-note">Ready to start? DM <b>“TRAILER”</b> on Instagram <a href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener">@isoladaniel2</a></p>
+        </div>
+      </div>
+
+      <figure class="still rv">
+        <div class="still-frame">
+          <img src="hero.webp" alt="Painting of an open book whose glowing pages rise into a golden cinematic landscape with a manor and silhouetted characters" />
+        </div>
+        <figcaption class="mono">
+          <span>Sixty seconds. One story. On screen.</span>
+          <span class="langs">Recent trailers in <i>English · Español · Français · Deutsch</i></span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-set">
+          <span class="caps">Cinematic book trailers</span><span class="sep">◆</span>
+          <span class="it">book promotion</span><span class="sep">◆</span>
+          <span class="caps">Marketing</span><span class="sep">◆</span>
+          <span class="it">promo films</span><span class="sep">◆</span>
+          <span class="caps">For authors &amp; businesses</span><span class="sep">◆</span>
+        </div>
+        <div class="marquee-set">
+          <span class="caps">Cinematic book trailers</span><span class="sep">◆</span>
+          <span class="it">book promotion</span><span class="sep">◆</span>
+          <span class="caps">Marketing</span><span class="sep">◆</span>
+          <span class="it">promo films</span><span class="sep">◆</span>
+          <span class="caps">For authors &amp; businesses</span><span class="sep">◆</span>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- SERVICES -->
   <section id="trailers">
     <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="kicker">What we make</p>
-        <h2>Trailers first. <span class="it">Promotion</span> that carries them.</h2>
-        <p>A reader decides in seconds. A cinematic trailer gives your book a face, a mood, and a moment worth sharing — wherever your readers already scroll.</p>
+      <div class="sec-head rv">
+        <div class="sec-index mono"><span class="no">01</span> — What we make</div>
+        <div class="sec-title"><h2>Trailers first. <span class="it">Promotion</span> that carries them.</h2></div>
+        <p class="sec-intro">A reader decides in seconds. A cinematic trailer gives your book a face, a mood, and a moment worth sharing — wherever your readers already scroll.</p>
       </div>
-      <div class="services">
-        <article class="service reveal">
-          <div class="num">No. 01</div>
-          <h3>Cinematic book trailers<span>For authors</span></h3>
+      <div>
+        <article class="service rv">
+          <div class="num mono"><b>N°01</b></div>
+          <h3>Cinematic book trailers<span class="for">For authors</span></h3>
           <p>A <strong>60-second film for your book</strong> — built around its atmosphere, its characters, and the emotional arc that makes a reader need the next page. Made to be posted, pinned, and shared.</p>
         </article>
-        <article class="service reveal">
-          <div class="num">No. 02</div>
-          <h3>Book promotion &amp; marketing<span>For authors</span></h3>
+        <article class="service rv">
+          <div class="num mono"><b>N°02</b></div>
+          <h3>Book promotion &amp; marketing<span class="for">For authors</span></h3>
           <p>Support beyond the trailer itself, so the film actually reaches readers — <strong>promotion and marketing for your book</strong>, matched to its voice and its readers.</p>
         </article>
-        <article class="service reveal">
-          <div class="num">No. 03</div>
-          <h3>Promo &amp; explainer videos<span>For businesses</span></h3>
+        <article class="service rv">
+          <div class="num mono"><b>N°03</b></div>
+          <h3>Promo &amp; explainer videos<span class="for">For businesses</span></h3>
           <p>The same cinematic craft for companies and professionals: <strong>promo and explainer videos</strong> that make what you do impossible to scroll past. Custom projects, quoted per brief.</p>
         </article>
       </div>
@@ -385,148 +578,158 @@
   </section>
 
   <!-- SAMPLES -->
-  <section id="samples" class="samples">
+  <section id="samples">
     <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="kicker">Samples</p>
-        <h2>Recent trailers, <span class="it">on screen.</span></h2>
-        <p>Tap any poster to watch the trailer on Instagram. Mystery, romance, adventure — each one made for the book behind it.</p>
+      <div class="sec-head rv">
+        <div class="sec-index mono"><span class="no">02</span> — Samples</div>
+        <div class="sec-title"><h2>Recent trailers, <span class="it">on screen.</span></h2></div>
+        <p class="sec-intro">Tap any poster to watch the trailer on Instagram. Mystery, romance, adventure — each one made for the book behind it.</p>
       </div>
       <div class="poster-grid">
-        <a class="poster p-teak reveal" href="https://www.instagram.com/reel/DhAywaBuz0H/" target="_blank" rel="noopener" aria-label="Watch the trailer for The Mystery of Ms. Teak on Instagram">
-          <span class="frame" aria-hidden="true"></span>
-          <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.8v16.4L20 12z"/></svg></span>
-          <span class="lang">English · Mystery</span>
-          <h3>The Mystery of Ms. Teak</h3>
-          <span class="by">Frank Talaber · Ainsworth Chronicles, Book Two</span>
-          <span class="watch">Watch trailer</span>
+        <a class="poster p-teak rv" data-cursor="watch" href="https://www.instagram.com/reel/DhAywaBuz0H/" target="_blank" rel="noopener" aria-label="Watch the trailer for The Mystery of Ms. Teak on Instagram">
+          <span class="ghost" aria-hidden="true">01</span><span class="frame" aria-hidden="true"></span>
+          <span class="top mono"><span>N°01</span><span class="lang">English · Mystery</span></span>
+          <span class="mid">
+            <h3>The Mystery<br>of Ms. Teak</h3>
+            <span class="by" style="display:block">Frank Talaber · Ainsworth Chronicles, Book Two</span>
+          </span>
+          <span class="foot mono"><span class="watch"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4L20 12z"/></svg>Watch trailer</span><span class="watch"><span class="arr">↗</span></span></span>
         </a>
-        <a class="poster p-love reveal" href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener" aria-label="Watch the Verbotene Liebe trailer on Instagram @isoladaniel2">
-          <span class="frame" aria-hidden="true"></span>
-          <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.8v16.4L20 12z"/></svg></span>
-          <span class="lang">Deutsch</span>
-          <h3>Verbotene Liebe</h3>
-          <span class="by">by Jürgen Piffer</span>
-          <span class="watch">Watch trailer</span>
+        <a class="poster p-love rv" data-cursor="watch" href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener" aria-label="Watch the Verbotene Liebe trailer on Instagram @isoladaniel2">
+          <span class="ghost" aria-hidden="true">02</span><span class="frame" aria-hidden="true"></span>
+          <span class="top mono"><span>N°02</span><span class="lang">Deutsch</span></span>
+          <span class="mid">
+            <h3>Verbotene<br>Liebe</h3>
+            <span class="by" style="display:block">by Jürgen Piffer</span>
+          </span>
+          <span class="foot mono"><span class="watch"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4L20 12z"/></svg>Watch trailer</span><span class="watch"><span class="arr">↗</span></span></span>
         </a>
-        <a class="poster p-manoir reveal" href="https://www.instagram.com/reel/DgYI0prOQRo/" target="_blank" rel="noopener" aria-label="Watch the Les Secrets du Manoir trailer on Instagram">
-          <span class="frame" aria-hidden="true"></span>
-          <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.8v16.4L20 12z"/></svg></span>
-          <span class="lang">Français</span>
-          <h3>Les Secrets du Manoir</h3>
-          <span class="by">Cinematic book trailer</span>
-          <span class="watch">Watch trailer</span>
+        <a class="poster p-manoir rv" data-cursor="watch" href="https://www.instagram.com/reel/DgYI0prOQRo/" target="_blank" rel="noopener" aria-label="Watch the Les Secrets du Manoir trailer on Instagram">
+          <span class="ghost" aria-hidden="true">03</span><span class="frame" aria-hidden="true"></span>
+          <span class="top mono"><span>N°03</span><span class="lang">Français</span></span>
+          <span class="mid">
+            <h3>Les Secrets<br>du Manoir</h3>
+            <span class="by" style="display:block">Cinematic book trailer</span>
+          </span>
+          <span class="foot mono"><span class="watch"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4L20 12z"/></svg>Watch trailer</span><span class="watch"><span class="arr">↗</span></span></span>
         </a>
-        <a class="poster p-signe reveal" href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener" aria-label="Watch the Signe Divin trailer on Instagram @isoladaniel2">
-          <span class="frame" aria-hidden="true"></span>
-          <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.8v16.4L20 12z"/></svg></span>
-          <span class="lang">Français</span>
-          <h3>Signe Divin</h3>
-          <span class="by">Cinematic book trailer</span>
-          <span class="watch">Watch trailer</span>
+        <a class="poster p-signe rv" data-cursor="watch" href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener" aria-label="Watch the Signe Divin trailer on Instagram @isoladaniel2">
+          <span class="ghost" aria-hidden="true">04</span><span class="frame" aria-hidden="true"></span>
+          <span class="top mono"><span>N°04</span><span class="lang">Français</span></span>
+          <span class="mid">
+            <h3>Signe Divin</h3>
+            <span class="by" style="display:block">Cinematic book trailer</span>
+          </span>
+          <span class="foot mono"><span class="watch"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4L20 12z"/></svg>Watch trailer</span><span class="watch"><span class="arr">↗</span></span></span>
         </a>
-        <a class="poster p-gatos reveal" href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener" aria-label="Watch the La Rebelión de los Gatos trailer on Instagram @isoladaniel2">
-          <span class="frame" aria-hidden="true"></span>
-          <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.8v16.4L20 12z"/></svg></span>
-          <span class="lang">Español</span>
-          <h3>La Rebelión de los Gatos</h3>
-          <span class="by">Cinematic book trailer</span>
-          <span class="watch">Watch trailer</span>
+        <a class="poster p-gatos rv" data-cursor="watch" href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener" aria-label="Watch the La Rebelión de los Gatos trailer on Instagram @isoladaniel2">
+          <span class="ghost" aria-hidden="true">05</span><span class="frame" aria-hidden="true"></span>
+          <span class="top mono"><span>N°05</span><span class="lang">Español</span></span>
+          <span class="mid">
+            <h3>La Rebelión<br>de los Gatos</h3>
+            <span class="by" style="display:block">Cinematic book trailer</span>
+          </span>
+          <span class="foot mono"><span class="watch"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4L20 12z"/></svg>Watch trailer</span><span class="watch"><span class="arr">↗</span></span></span>
         </a>
-        <a class="poster p-sangre reveal" href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener" aria-label="Watch the Mi Sangre Yagán trailer on Instagram @isoladaniel2">
-          <span class="frame" aria-hidden="true"></span>
-          <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.8v16.4L20 12z"/></svg></span>
-          <span class="lang">Español</span>
-          <h3>Mi Sangre Yagán</h3>
-          <span class="by">Cinematic book trailer</span>
-          <span class="watch">Watch trailer</span>
+        <a class="poster p-sangre rv" data-cursor="watch" href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener" aria-label="Watch the Mi Sangre Yagán trailer on Instagram @isoladaniel2">
+          <span class="ghost" aria-hidden="true">06</span><span class="frame" aria-hidden="true"></span>
+          <span class="top mono"><span>N°06</span><span class="lang">Español</span></span>
+          <span class="mid">
+            <h3>Mi Sangre<br>Yagán</h3>
+            <span class="by" style="display:block">Cinematic book trailer</span>
+          </span>
+          <span class="foot mono"><span class="watch"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4L20 12z"/></svg>Watch trailer</span><span class="watch"><span class="arr">↗</span></span></span>
         </a>
       </div>
-      <p class="samples-note">New trailers are posted regularly — follow along at <a href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener">@isoladaniel2 on Instagram</a></p>
+      <p class="samples-note rv">
+        <span>New trailers are posted regularly.</span>
+        <span>Follow along — <a href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener">@isoladaniel2 on Instagram</a></span>
+      </p>
     </div>
   </section>
 
   <!-- PROOF -->
   <section class="proof" aria-label="Author testimonial">
-    <div class="wrap reveal">
-      <div class="rule" aria-hidden="true"></div>
-      <blockquote>
-        <p><span class="q">“</span>…brought tears to my eyes.<span class="q">”</span></p>
-        <footer>
-          <div class="who">Frank Talaber</div>
-          <div class="what">Author of <em>The Mystery of Ms. Teak</em> — Ainsworth Chronicles, Book Two</div>
-        </footer>
-      </blockquote>
-      <a class="proof-link" href="https://www.instagram.com/reel/DhAywaBuz0H/" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4L20 12z"/></svg>
-        Watch Frank's trailer
-      </a>
+    <div class="wrap">
+      <div class="proof-grid rv">
+        <div class="proof-mark" aria-hidden="true">“</div>
+        <blockquote>
+          <p>…brought tears<br>to my eyes.”</p>
+          <footer>
+            <span class="who">Frank Talaber</span>
+            <span class="what">Author of <em>The Mystery of Ms. Teak</em> — Ainsworth Chronicles, Book Two</span>
+          </footer>
+          <a class="proof-link" data-cursor="watch" href="https://www.instagram.com/reel/DhAywaBuz0H/" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4L20 12z"/></svg>
+            Watch Frank's trailer
+          </a>
+        </blockquote>
+      </div>
     </div>
   </section>
 
   <!-- PRICING -->
-  <section id="pricing" class="pricing">
+  <section id="pricing">
     <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="kicker">Pricing</p>
-        <h2>One clear price. <span class="it">No guesswork.</span></h2>
-        <p>The Standard trailer is where most authors start — a complete cinematic film for your book, ready to post.</p>
+      <div class="sec-head rv">
+        <div class="sec-index mono"><span class="no">03</span> — Pricing</div>
+        <div class="sec-title"><h2>One clear price. <span class="it">No guesswork.</span></h2></div>
+        <p class="sec-intro">The Standard trailer is where most authors start — a complete cinematic film for your book, ready to post.</p>
       </div>
       <div class="price-grid">
-        <article class="price-card featured reveal">
-          <span class="badge">Recommended</span>
-          <p class="tier">Standard Book Trailer</p>
-          <div class="price">$100 <small>USD</small></div>
+        <article class="price-col featured rv">
+          <div class="tier-row mono"><span>Standard Book Trailer</span><span class="rec">Recommended</span></div>
+          <div class="price">$100<small>USD</small></div>
           <p class="for">For authors launching, relaunching, or giving a beloved book its moment on screen.</p>
           <ul class="includes">
-            <li>60-second cinematic trailer for your book</li>
-            <li>Built around your story's atmosphere, characters, and emotional arc</li>
-            <li>Made for launch day, a relaunch, or a series push</li>
-            <li>Ready to post and share on social media</li>
+            <li><span class="n">01</span>60-second cinematic trailer for your book</li>
+            <li><span class="n">02</span>Built around your story's atmosphere, characters, and emotional arc</li>
+            <li><span class="n">03</span>Made for launch day, a relaunch, or a series push</li>
+            <li><span class="n">04</span>Ready to post and share on social media</li>
           </ul>
-          <a class="btn btn-gold" href="#contact">Book the Standard — $100</a>
+          <a class="btn btn-solid" href="#contact">Book the Standard — $100</a>
         </article>
-        <article class="price-card price-custom reveal">
-          <p class="tier">Custom Projects</p>
-          <div class="price">Quoted <small>per project</small></div>
+        <article class="price-col quoted rv">
+          <div class="tier-row mono"><span>Custom Projects</span><span>Per brief</span></div>
+          <div class="price">Quoted<small>PER PROJECT</small></div>
           <p class="for">For series, bundles, and businesses that need more than a single film.</p>
           <ul class="includes">
-            <li>Trailer bundles for a series or backlist</li>
-            <li>Book promotion &amp; marketing support</li>
-            <li>Promo and explainer videos for businesses</li>
-            <li>Scope and price agreed with you before work begins</li>
+            <li><span class="n">01</span>Trailer bundles for a series or backlist</li>
+            <li><span class="n">02</span>Book promotion &amp; marketing support</li>
+            <li><span class="n">03</span>Promo and explainer videos for businesses</li>
+            <li><span class="n">04</span>Scope and price agreed with you before work begins</li>
           </ul>
-          <a class="btn btn-ghost" href="#contact">Ask for a quote</a>
+          <a class="btn btn-line" href="#contact">Ask for a quote</a>
         </article>
       </div>
-      <p class="pricing-note">Tell us about your book or business, and you'll get one clear answer on price — before anything starts.</p>
+      <p class="pricing-note rv">Tell us about your book or business, and you'll get one clear answer on price — before anything starts.</p>
     </div>
   </section>
 
-  <!-- HOW IT WORKS -->
+  <!-- PROCESS -->
   <section id="how">
     <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="kicker">How it works</p>
-        <h2>From your book <span class="it">to the screen.</span></h2>
+      <div class="sec-head rv">
+        <div class="sec-index mono"><span class="no">04</span> — Process</div>
+        <div class="sec-title"><h2>From your book <span class="it">to the screen.</span></h2></div>
       </div>
       <div class="steps">
-        <div class="step reveal">
+        <div class="step rv">
           <div class="n">1</div>
           <h3>Say hello</h3>
           <p>DM <b>“TRAILER”</b> on <a href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener">Instagram</a>, or send an email with your book's title.</p>
         </div>
-        <div class="step reveal">
+        <div class="step rv">
           <div class="n">2</div>
           <h3>Share your story</h3>
           <p>Tell us about the book — its world, its characters, and the feeling a reader should leave with.</p>
         </div>
-        <div class="step reveal">
+        <div class="step rv">
           <div class="n">3</div>
           <h3>We craft the film</h3>
           <p>Your 60-second cinematic trailer is created around that atmosphere and emotional arc.</p>
         </div>
-        <div class="step reveal">
+        <div class="step rv">
           <div class="n">4</div>
           <h3>Post &amp; be seen</h3>
           <p>Share your trailer where your readers are — and let the book start conversations on its own.</p>
@@ -538,40 +741,31 @@
   <!-- CONTACT -->
   <section id="contact" class="contact">
     <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="kicker">Contact</p>
-        <h2>Let's put your book <span class="it">on screen.</span></h2>
-        <p>Authors and businesses alike — reach Isola directly. The fastest way in is a DM.</p>
+      <div class="sec-head rv">
+        <div class="sec-index mono"><span class="no">05</span> — Contact</div>
+        <div class="sec-title"><h2>Let's put your book <span class="it">on screen.</span></h2></div>
+        <p class="sec-intro">Authors and businesses alike — reach Isola directly. The fastest way in is a DM.</p>
       </div>
       <div class="contact-grid">
-        <div class="channels reveal">
+        <div class="channels rv">
           <a class="channel" href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener">
-            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="#e8c87e" stroke="none"/></svg></span>
-            <span>
-              <span class="t">Instagram DM</span>
-              <span class="d" style="display:block">DM <b>“TRAILER”</b> to @isoladaniel2</span>
-            </span>
-            <span class="arr" aria-hidden="true">→</span>
+            <span class="t">Instagram <em>DM</em></span>
+            <span class="arr" aria-hidden="true">↗</span>
+            <span class="d">DM <b>“TRAILER”</b> to @isoladaniel2</span>
           </a>
           <a class="channel" href="mailto:isoladaniel2@gmail.com?subject=Book%20trailer%20enquiry%20—%20Cartholm%20Agency">
-            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg></span>
-            <span>
-              <span class="t">Email</span>
-              <span class="d" style="display:block">isoladaniel2@gmail.com</span>
-            </span>
-            <span class="arr" aria-hidden="true">→</span>
+            <span class="t">Email</span>
+            <span class="arr" aria-hidden="true">↗</span>
+            <span class="d">isoladaniel2@gmail.com</span>
           </a>
           <a class="channel" href="https://www.fiverr.com/daniel_456_" target="_blank" rel="noopener">
-            <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 16.5v-9h5M9 12h4"/></svg></span>
-            <span>
-              <span class="t">Fiverr</span>
-              <span class="d" style="display:block">fiverr.com/daniel_456_</span>
-            </span>
-            <span class="arr" aria-hidden="true">→</span>
+            <span class="t">Fiverr</span>
+            <span class="arr" aria-hidden="true">↗</span>
+            <span class="d">fiverr.com/daniel_456_</span>
           </a>
         </div>
 
-        <form class="enquiry reveal" id="enquiryForm" novalidate>
+        <form class="enquiry rv" id="enquiryForm" novalidate>
           <h3>Start your enquiry</h3>
           <p>Fill this in and we'll draft your message — then send it by email, or copy it into an Instagram DM.</p>
           <div class="field-row">
@@ -599,8 +793,8 @@
             <textarea id="f-msg" placeholder="Genre, a line or two about the story, and the feeling you want readers to leave with…"></textarea>
           </div>
           <div class="enquiry-actions">
-            <button type="submit" class="btn btn-gold">Send by email</button>
-            <button type="button" class="btn btn-ghost" id="copyBtn">Copy message for Instagram DM</button>
+            <button type="submit" class="btn btn-solid">Send by email</button>
+            <button type="button" class="btn btn-line" id="copyBtn">Copy message for Instagram DM</button>
           </div>
           <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
         </form>
@@ -611,38 +805,74 @@
 </main>
 
 <footer class="site">
-  <div class="wrap foot">
-    <div>
-      <div class="brand">CARTHOLM <em>AGENCY</em></div>
-      <div class="tag">Your story deserves to be seen.</div>
+  <div class="wrap">
+    <div class="foot-top">
+      <span class="tag">Your story deserves to be seen.</span>
+      <nav aria-label="Footer">
+        <a href="#trailers">Trailers</a>
+        <a href="#samples">Samples</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#contact">Contact</a>
+        <a href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener">Instagram</a>
+      </nav>
     </div>
-    <nav aria-label="Footer">
-      <a href="#trailers">Trailers</a>
-      <a href="#samples">Samples</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#contact">Contact</a>
-      <a href="https://www.instagram.com/isoladaniel2/" target="_blank" rel="noopener">Instagram</a>
-    </nav>
-    <p class="fine">Cartholm Agency · Cinematic book trailers and book promotion by Isola Daniel.</p>
+    <div class="foot-giant" aria-hidden="true">CARTHOLM</div>
+    <div class="foot-fine">
+      <span>Cartholm Agency · Cinematic book trailers and book promotion by Isola Daniel.</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
   </div>
 </footer>
 
 <script>
 (function(){
-  // Scroll reveal
-  var els = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.documentElement.classList.add('js');
+
+  /* ---- restrained scroll reveals ---- */
+  var els = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window && !reduced) {
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(e){
         if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
     els.forEach(function(el){ io.observe(el); });
   } else {
     els.forEach(function(el){ el.classList.add('in'); });
   }
 
-  // Enquiry message builder
+  /* ---- custom cursor: dot + trailing ring, "Watch" disc over trailers ---- */
+  var fine = window.matchMedia('(pointer: fine)').matches;
+  if (fine && !reduced) {
+    var dot = document.querySelector('.cursor-dot');
+    var ring = document.querySelector('.cursor-ring');
+    var mx = -100, my = -100, rx = -100, ry = -100;
+    document.documentElement.classList.add('has-cursor');
+    document.addEventListener('mousemove', function(e){
+      mx = e.clientX; my = e.clientY;
+      dot.style.transform = 'translate(' + (mx - 3) + 'px,' + (my - 3) + 'px)';
+    }, { passive: true });
+    (function loop(){
+      rx += (mx - rx) * 0.16;
+      ry += (my - ry) * 0.16;
+      var half = ring.offsetWidth / 2;
+      ring.style.transform = 'translate(' + (rx - half) + 'px,' + (ry - half) + 'px)';
+      requestAnimationFrame(loop);
+    })();
+    document.addEventListener('mousedown', function(){ ring.classList.add('is-down'); });
+    document.addEventListener('mouseup', function(){ ring.classList.remove('is-down'); });
+    document.querySelectorAll('a, button, select, input, textarea, label').forEach(function(el){
+      el.addEventListener('mouseenter', function(){
+        ring.classList.add(el.getAttribute('data-cursor') === 'watch' ? 'is-watch' : 'is-link');
+      });
+      el.addEventListener('mouseleave', function(){
+        ring.classList.remove('is-link', 'is-watch');
+      });
+    });
+  }
+
+  /* ---- enquiry message builder (unchanged behaviour) ---- */
   function val(id){ return document.getElementById(id).value.trim(); }
   function buildMessage(){
     var name = val('f-name'), type = val('f-type'), book = val('f-book'), msg = val('f-msg');
